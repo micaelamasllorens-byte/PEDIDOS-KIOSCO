@@ -722,6 +722,21 @@ async function load(){
       migrated=true;
     }
   }
+  let coca=data.providers.find(p=>p.id==='p_cocacola');
+  if(coca){ // productos nuevos en lista clásica: se insertan una sola vez y se corre el stock cargado para que cada número siga con su producto
+    if(!coca.agregados) coca.agregados=[];
+    [{name:'Monster Strawberry (frutilla) 473ml x6', ideal:2, after:/watermelon/i}].forEach(n=>{
+      if(coca.agregados.includes(n.name)) return;
+      if(!coca.items.some(it=>it.name===n.name)){
+        let pos=coca.items.findIndex(it=>n.after.test(it.name)); pos=pos>=0?pos+1:coca.items.length;
+        coca.items.splice(pos,0,{name:n.name, ideal:n.ideal});
+        const st=data.stock['p_cocacola']||{}, ns={};
+        Object.keys(st).forEach(k=>{ const i=+k; ns[i>=pos?i+1:i]=st[k]; });
+        data.stock['p_cocacola']=ns;
+      }
+      coca.agregados.push(n.name); migrated=true;
+    });
+  }
   let alcohol=data.providers.find(p=>p.id==='p_alcohol');
   if(alcohol){ // suma productos nuevos manteniendo agrupados por categoría, sin tocar el stock ya cargado
     [
