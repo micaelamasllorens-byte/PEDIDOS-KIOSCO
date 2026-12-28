@@ -734,6 +734,27 @@ async function load(){
         migrated=true;
       }
     });
+    // productos nuevos (dic 2026): se agregan una sola vez, sin tocar el stock; si después se borran desde "Editar lista", no vuelven
+    if(!alcohol.agregados) alcohol.agregados=[];
+    [
+      {name:'Smirnoff Citrus 700ml', category:'Vodka y gin'},
+      {name:'Lata Smirnoff Manzana', category:'Vodka y gin'},
+      {name:'Lata Smirnoff Clásico', category:'Vodka y gin'},
+      {name:'Jack Daniel\'s N° 7 (whisky)', category:'Whisky'},
+      {name:'Ananá Fizz Del Valle', category:'Sidras'},
+      {name:'Sidra Del Valle', category:'Sidras'},
+      {name:'Lata Schneider Pomelo', category:'Cervezas'},
+      {name:'Lata Schneider Limón', category:'Cervezas'},
+      {name:'Lata Quilmes Stout', category:'Cervezas'},
+      {name:'Budweiser botellita de vidrio', category:'Cervezas'},
+      {name:'Lata Stones Lemon', category:'Latas de tragos'},
+      {name:'Lata Stones Maracuyá', category:'Latas de tragos'},
+      {name:'Lata Gancia Cocktail', category:'Latas de tragos'},
+    ].forEach(n=>{
+      if(alcohol.agregados.includes(n.name)) return;
+      if(!alcohol.items.some(it=>it.name===n.name)) insertInCategory(alcohol.items, {name:n.name, stock:'', category:n.category});
+      alcohol.agregados.push(n.name); migrated=true;
+    });
   }
   if(!data.provsAgregados) data.provsAgregados=[];
   if(!data.provsAgregados.includes('p_bazar')){ // se crea una sola vez; si se borra la lista, no vuelve
