@@ -148,6 +148,7 @@
 <div class="bar">
   <div class="barrow">
     <button class="btn ghost iconbtn" onclick="resetStock()" title="Vaciar stock" aria-label="Vaciar stock">🗑️</button>
+    <button class="btn ghost" style="flex:1" onclick="copyStock()">📦 Copiar stock</button>
     <button class="btn primary" style="flex:1" onclick="copyOrder()">Copiar pedido</button>
   </div>
   <div class="barrow">
@@ -219,7 +220,7 @@
 
       <h4>3. Botones de abajo</h4>
       <p><b>🗑️</b> (icono chico): vacía lo que cargaste (Hay, Cantidad o Stock, según la lista) para volver a empezar de cero. Pide confirmación.<br>
-      <b>Copiar pedido</b>: copia el texto del pedido/stock, ya prolijo y con emojis, para pegarlo donde quieras.<br>
+      <b>Copiar pedido</b>: copia el texto del pedido/stock, ya prolijo y con emojis, para pegarlo donde quieras.<br><b>📦 Copiar stock</b>: copia todas las cantidades cargadas en "Hay" (incluidos los 0). No borra nada.<br>
       <b>Enviar pedido</b>: te pregunta a quién mandárselo (Ari o Mica) y abre WhatsApp con ese texto ya armado, listo para mandar.</p>
 
       <h4>4. "Pedido por"</h4>
@@ -1102,6 +1103,23 @@ function buildOrderText(){ const p=prov(), st=stockOf(p.id); const rows=[];
     }
   }
   return out; }
+// stock = todas las cantidades cargadas en "Hay" (incluye los 0); solo copia, no borra nada
+function buildStockText(){ const p=prov();
+  if(p.stockOnly) return buildOrderText();
+  const st=stockOf(p.id); const rows=[];
+  if(p.simple){ p.items.forEach(it=>{ const q=it.qty||0; if(q>0) rows.push({qty:q,name:it.name}); }); }
+  else p.items.forEach((it,idx)=>{ const v=st[idx]; if(v!==undefined&&v!==null&&String(v).trim()!=='') rows.push({qty:v,name:it.name}); });
+  let out=`*📦 STOCK — ${p.name}*`;
+  const vr=(p.variants||[]).find(v=>v.key===p.activeVariant); if(vr) out+=` (${vr.label})`;
+  const d=new Date(); out+=`\n🗓️ Stock al: ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  if(p.employee) out+=`\n👤 Cargado por: ${p.employee}`;
+  if(!rows.length) out+=`\n\n_(sin stock cargado)_`;
+  else { rows.forEach(r=>{ out+=`\n• *${r.qty}* — ${r.name}`; }); out+=`\n——————————\n*Productos con stock cargado: ${rows.length}*`; }
+  return out; }
+function copyStock(){ const text=buildStockText();
+  navigator.clipboard.writeText(text).then(()=>toast('Stock copiado'),()=>{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Stock copiado');}catch(e){alert(text);}ta.remove(); }); }
 function copyOrder(){ const text=buildOrderText();
   navigator.clipboard.writeText(text).then(()=>toast('Pedido copiado'),()=>{
     const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
