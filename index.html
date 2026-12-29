@@ -719,6 +719,22 @@ async function load(){
       migrated=true;
     }
   }
+  let cigNuevos=data.providers.find(p=>p.id==='p_cigeco');
+  if(cigNuevos){ // productos nuevos (dic 2026): se insertan una sola vez al lado de su marca; el stock va en cada producto, así que no se mueve nada
+    if(!cigNuevos.agregados) cigNuevos.agregados=[];
+    [
+      {name:'Golden UVA KS 20', after:'Golden click one'},
+      {name:'Red point mix 20', after:'Red point frutal'},
+      {name:'Milenio Frutal (nuevo)', after:'Milenio sandía'},
+    ].forEach(n=>{
+      if(cigNuevos.agregados.includes(n.name)) return;
+      if(!cigNuevos.items.some(it=>it.name===n.name)){
+        let pos=cigNuevos.items.findIndex(it=>it.name===n.after); pos=pos>=0?pos+1:cigNuevos.items.length;
+        cigNuevos.items.splice(pos,0,{name:n.name, stock:''});
+      }
+      cigNuevos.agregados.push(n.name); migrated=true;
+    });
+  }
   let dany=data.providers.find(p=>p.id==='p_casadany');
   if(dany && !(dany.quitados||[]).includes('zyn-cherry')){ // Zyn Black Cherry discontinuado: se sacan una sola vez y se corre el stock para que cada número siga con su producto
     const st=data.stock['p_casadany']||{};
