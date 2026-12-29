@@ -639,9 +639,6 @@ function casaDanyProvider(){
     {name:'Parliament Blue Titanium', idealByVariant:{L:3,M:3,V:3}},
     {name:'Parliament Super Slim (Virginia) — carton trae 15', idealByVariant:{L:1,M:2,V:2}},
     {name:'Harmony Dorado (negro)', idealByVariant:{L:2,M:1,V:1}},
-    {name:'Zyn Black Cherry 1.5 mg', idealByVariant:{L:3,M:3,V:3}},
-    {name:'Zyn Black Cherry 3 mg', idealByVariant:{L:5,M:5,V:5}},
-    {name:'Zyn Black Cherry 6 mg', idealByVariant:{L:3,M:3,V:3}},
     {name:'Zyn Cool Mint 1.5 mg', idealByVariant:{L:3,M:3,V:3}},
     {name:'Zyn Cool Mint 3 mg', idealByVariant:{L:3,M:3,V:3}},
     {name:'Zyn Cool Mint 6 mg', idealByVariant:{L:3,M:3,V:3}},
@@ -721,6 +718,19 @@ async function load(){
       if(lastIdx>=0) cigeco.items.splice(lastIdx+1,0,nuevo); else cigeco.items.push(nuevo);
       migrated=true;
     }
+  }
+  let dany=data.providers.find(p=>p.id==='p_casadany');
+  if(dany && !(dany.quitados||[]).includes('zyn-cherry')){ // Zyn Black Cherry discontinuado: se sacan una sola vez y se corre el stock para que cada número siga con su producto
+    const st=data.stock['p_casadany']||{};
+    for(let i=dany.items.length-1;i>=0;i--){
+      if(/zyn.*cherry/i.test(dany.items[i].name)){
+        dany.items.splice(i,1);
+        const ns={}; Object.keys(st).forEach(k=>{ const j=+k; if(j<i) ns[j]=st[k]; else if(j>i) ns[j-1]=st[k]; });
+        Object.keys(st).forEach(k=>delete st[k]); Object.assign(st,ns);
+      }
+    }
+    data.stock['p_casadany']=st;
+    dany.quitados=(dany.quitados||[]).concat('zyn-cherry'); migrated=true;
   }
   let coca=data.providers.find(p=>p.id==='p_cocacola');
   if(coca){ // productos nuevos en lista clásica: se insertan una sola vez y se corre el stock cargado para que cada número siga con su producto
